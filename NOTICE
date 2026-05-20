@@ -1,0 +1,18 @@
+PDF Craft
+Copyright (c) 2026 PDF Craft contributors
+
+This product bundles or depends on open-source software:
+
+- pypdf — BSD License
+- PyMuPDF (fitz) — GNU AGPL v3 (commercial licensing available from Artifex)
+- CustomTkinter — MIT License
+- Pillow — HPND License
+- pdf2image — MIT License
+- pdf2docx — MIT License
+- docx2pdf — MIT License
+- tkinterdnd2 / tkdnd — BSD-style License
+- PyInstaller — GPL v2 with exception
+
+Optional: pytesseract, Tesseract OCR (Apache 2.0), Poppler (GPL).
+
+See each package for full license texts.

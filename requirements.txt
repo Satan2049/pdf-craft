@@ -1,0 +1,15 @@
+customtkinter>=5.2.2
+pypdf>=6.0.0
+PyMuPDF>=1.24.0
+Pillow>=10.0.0
+pdf2image>=1.17.0
+pdf2docx>=0.5.8
+docx2pdf>=0.1.8
+tkinterdnd2>=0.4.2
+pyinstaller>=6.0.0
+
+# Optional: OCR tab / `cli ocr`
+pytesseract>=0.3.10
+
+# Dev (optional)
+pytest>=8.0.0
