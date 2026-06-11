@@ -43,6 +43,14 @@ When it finishes, you should have:
 dist\PDFCraft.exe
 ```
 
+Generate checksums for the release page:
+
+```powershell
+.\scripts\generate-sha256.ps1 -Version 1.2.0
+```
+
+Attach `SHA256.txt` to the GitHub Release. Users verify with [docs/TRUST.md](TRUST.md).
+
 ### What the build uses
 
 | File | Role |

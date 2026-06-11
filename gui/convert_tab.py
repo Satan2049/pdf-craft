@@ -2,69 +2,127 @@ import os
 import sys
 
 import customtkinter as ctk
-from tkinter import filedialog, messagebox
+from tkinter import filedialog
 
 from core import converters
-from gui.widgets.async_worker import run_async
+from gui.widgets.tool_helpers import (
+    initial_open_dir,
+    pick_output_dir,
+    remember_open_dir,
+    remember_output_path,
+    resolve_input_pdf,
+    run_tool_task,
+)
+from gui.widgets.theme import (
+    PANEL_TK_BG,
+    TEXT_MUTED,
+    TEXT_SECTION,
+    TEXT_TITLE,
+    panel_frame,
+    scrollable_frame,
+    themed_label,
+)
+from gui.widgets.ui_constants import GROUP_PADX, ITEM_PADY, SECTION_PADY
+from gui.widgets.working_file_panel import WorkingFilePanel
 
 
 class ConvertTab(ctk.CTkFrame):
     """PDF ↔ images and PDF ↔ Word conversions."""
 
-    def __init__(self, parent, preview_panel=None):
-        super().__init__(parent)
-        self.configure(fg_color="transparent")
+    def __init__(self, parent, preview_panel=None, settings=None, main_window=None):
+        super().__init__(parent, fg_color=PANEL_TK_BG)
         self._preview = preview_panel
+        self._settings = settings
+        self._main = main_window
         self._buttons: list[ctk.CTkButton] = []
         self._build()
 
-    def _build(self):
-        ctk.CTkLabel(self, text="Convert", font=("Segoe UI", 22, "bold")).pack(pady=10)
+    def refresh_working_file(self) -> None:
+        if hasattr(self, "_file_panel"):
+            self._file_panel.refresh()
 
-        note = (
-            "PDF → images needs Poppler on your PATH. "
-            "Word → PDF needs Windows and Microsoft Word."
+    def _build(self):
+        scroll = scrollable_frame(self)
+        scroll.pack(fill="both", expand=True)
+
+        themed_label(
+            scroll,
+            text="Convert",
+            font=("Segoe UI", 22, "bold"),
+            text_color=TEXT_TITLE,
+        ).pack(anchor="w", padx=12, pady=(8, 4))
+        themed_label(
+            scroll,
+            text="PDF → images needs Poppler on PATH. Word → PDF needs Windows and Microsoft Word.",
+            wraplength=360,
+            justify="left",
+            text_color=TEXT_MUTED,
+            font=("Segoe UI", 11),
+        ).pack(anchor="w", padx=12, pady=(0, 8))
+
+        self._file_panel = WorkingFilePanel(
+            scroll,
+            self._preview,
+            self._settings,
+            on_pick_file=self._pick_file,
         )
-        ctk.CTkLabel(self, text=note, wraplength=420, justify="left").pack(padx=16, pady=(0, 12))
+        self._file_panel.pack(fill="x", padx=12, pady=(0, 12))
 
         actions = [
-            ("PDF to Images (PNG)", self.pdf_to_images),
-            ("Images to PDF", self.images_to_pdf),
-            ("PDF to Word (DOCX)", self.pdf_to_word),
+            ("PDF to Images", "Export pages as PNG files", self.pdf_to_images),
+            ("Images to PDF", "Combine image files", self.images_to_pdf),
+            ("PDF to Word", "Export as DOCX", self.pdf_to_word),
         ]
         if sys.platform == "win32":
-            actions.append(("Word to PDF", self.word_to_pdf))
+            actions.append(("Word to PDF", "Requires Microsoft Word", self.word_to_pdf))
 
-        for label, cmd in actions:
-            btn = ctk.CTkButton(self, text=label, command=cmd)
-            btn.pack(pady=5, padx=20, fill="x")
+        themed_label(
+            scroll,
+            text="Formats",
+            font=("Segoe UI", 14, "bold"),
+            text_color=TEXT_SECTION,
+        ).pack(anchor="w", padx=GROUP_PADX, pady=SECTION_PADY)
+
+        for title, subtitle, cmd in actions:
+            frame = panel_frame(scroll)
+            frame.pack(fill="x", padx=GROUP_PADX, pady=ITEM_PADY)
+            btn = ctk.CTkButton(frame, text=title, command=cmd)
+            btn.pack(fill="x")
+            themed_label(frame, text=subtitle, text_color=TEXT_MUTED, font=("Segoe UI", 10)).pack(
+                anchor="w", padx=4, pady=(2, 0)
+            )
             self._buttons.append(btn)
 
-    def _run(self, work, success_msg: str):
-        run_async(
-            self.winfo_toplevel(),
-            work,
-            on_success=lambda: messagebox.showinfo("PDF Craft", success_msg),
-            on_error=lambda e: messagebox.showerror("PDF Craft", str(e)),
+    def _pick_file(self) -> None:
+        resolve_input_pdf(self._preview, self._settings, allow_pick=True)
+        self._file_panel.refresh()
+
+    def _run(self, work, success_msg: str, *, progress_label: str):
+        run_tool_task(
+            self._main or self.winfo_toplevel(),
+            work=work,
             busy_widgets=self._buttons,
+            progress_label=progress_label,
+            success_message=success_msg,
         )
 
     def pdf_to_images(self):
-        pdf = filedialog.askopenfilename(filetypes=[("PDF", "*.pdf")])
+        pdf = resolve_input_pdf(self._preview, self._settings)
         if not pdf:
             return
-        out = filedialog.askdirectory(title="Output folder for images")
+        out = pick_output_dir(self._settings, pdf, title="Output folder for images")
         if not out:
             return
 
         def work():
             converters.pdf_to_images(pdf, out)
 
-        self._run(work, f"Images saved to:\n{out}")
+        self._run(work, f"Images saved to {out}", progress_label="Converting to images…")
 
     def images_to_pdf(self):
         images = filedialog.askopenfilenames(
             title="Select images",
+            initialdir=initial_open_dir(self._settings),
             filetypes=[
                 ("Images", "*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tiff"),
                 ("All", "*.*"),
@@ -72,39 +130,62 @@ class ConvertTab(ctk.CTkFrame):
         )
         if not images:
             return
-        out = filedialog.asksaveasfilename(defaultextension=".pdf", filetypes=[("PDF", "*.pdf")])
+        out = filedialog.asksaveasfilename(
+            title="Save PDF",
+            defaultextension=".pdf",
+            filetypes=[("PDF", "*.pdf")],
+        )
         if not out:
             return
-
+        remember_output_path(self._settings, out)
         paths = sorted(images, key=lambda p: os.path.basename(p).lower())
 
         def work():
             converters.images_to_pdf(paths, out)
 
-        self._run(work, f"PDF saved:\n{out}")
+        self._run(work, f"PDF saved: {os.path.basename(out)}", progress_label="Building PDF from images…")
 
     def pdf_to_word(self):
-        pdf = filedialog.askopenfilename(filetypes=[("PDF", "*.pdf")])
+        pdf = resolve_input_pdf(self._preview, self._settings)
         if not pdf:
             return
-        out = filedialog.asksaveasfilename(defaultextension=".docx", filetypes=[("Word", "*.docx")])
+        out = filedialog.asksaveasfilename(
+            title="Save Word document",
+            initialdir=os.path.dirname(pdf),
+            initialfile=os.path.splitext(os.path.basename(pdf))[0] + ".docx",
+            defaultextension=".docx",
+            filetypes=[("Word", "*.docx")],
+        )
         if not out:
             return
+        remember_output_path(self._settings, out)
 
         def work():
             converters.pdf_to_word(pdf, out)
 
-        self._run(work, f"Document saved:\n{out}")
+        self._run(work, f"Document saved: {os.path.basename(out)}", progress_label="Converting to Word…")
 
     def word_to_pdf(self):
-        docx = filedialog.askopenfilename(filetypes=[("Word", "*.docx")])
+        docx = filedialog.askopenfilename(
+            title="Select Word document",
+            initialdir=initial_open_dir(self._settings),
+            filetypes=[("Word", "*.docx")],
+        )
         if not docx:
             return
-        out = filedialog.asksaveasfilename(defaultextension=".pdf", filetypes=[("PDF", "*.pdf")])
+        remember_open_dir(self._settings, docx)
+        out = filedialog.asksaveasfilename(
+            title="Save PDF",
+            initialdir=os.path.dirname(docx),
+            initialfile=os.path.splitext(os.path.basename(docx))[0] + ".pdf",
+            defaultextension=".pdf",
+            filetypes=[("PDF", "*.pdf")],
+        )
         if not out:
             return
+        remember_output_path(self._settings, out)
 
         def work():
             converters.word_to_pdf(docx, out)
 
-        self._run(work, f"PDF saved:\n{out}")
+        self._run(work, f"PDF saved: {os.path.basename(out)}", progress_label="Converting to PDF…")

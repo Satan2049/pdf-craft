@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PDF Craft — free, offline desktop PDF editor. Merge, split, annotate, convert, and OCR without cloud uploads.">
+  <title>PDF Craft — Offline PDF Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-2: #242836;
+      --text: #eef1f8;
+      --muted: #9aa3b8;
+      --accent: #3b8ed0;
+      --accent-hover: #5ba3e8;
+      --border: #2e3344;
+      --radius: 14px;
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 17, 23, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.1rem; color: var(--text); }
+    .brand img { width: 36px; height: 36px; border-radius: 8px; }
+    .nav-links { display: flex; gap: 24px; align-items: center; font-size: 0.92rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+    .hero img.logo { width: 88px; border-radius: 18px; margin-bottom: 20px; box-shadow: var(--shadow); }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .hero .tagline { font-size: 1.15rem; color: var(--muted); max-width: 560px; margin: 0 auto 28px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 32px; }
+    .badge {
+      font-size: 0.78rem; font-weight: 600; padding: 5px 12px;
+      border-radius: 999px; background: var(--surface-2); color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .badge.accent { background: rgba(59, 142, 208, 0.15); color: var(--accent-hover); border-color: rgba(59, 142, 208, 0.35); }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface); color: var(--text); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    section h2 { font-size: 1.75rem; text-align: center; margin-bottom: 12px; }
+    section .sub { text-align: center; color: var(--muted); margin-bottom: 36px; max-width: 520px; margin-left: auto; margin-right: auto; }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 8px; color: var(--accent-hover); }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+
+    .shots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .shots img, .demo img {
+      width: 100%; border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .demo { margin-top: 16px; }
+
+    .trust {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .trust code {
+      display: block; margin: 12px 0; padding: 12px;
+      background: var(--bg); border-radius: 8px;
+      font-size: 0.78rem; word-break: break-all; color: var(--text);
+    }
+
+    .stack {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    }
+    .stack span {
+      padding: 6px 14px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0; text-align: center;
+      color: var(--muted); font-size: 0.85rem;
+    }
+
+    @media (max-width: 720px) {
+      .shots { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="#">
+        <img src="https://raw.githubusercontent.com/Satan2049/pdf-craft/main/assets/logo.png" alt="PDF Craft">
+        PDF Craft
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#trust">Verify</a>
+        <a href="https://github.com/Satan2049/pdf-craft">GitHub</a>
+      </div>
+      <a class="btn btn-primary" href="https://github.com/Satan2049/pdf-craft/releases/latest">Download v1.2.0</a>
+    </div>
+  </nav>
+
+  <header class="hero wrap">
+    <img class="logo" src="https://raw.githubusercontent.com/Satan2049/pdf-craft/main/assets/logo.png" alt="PDF Craft logo">
+    <h1>PDF Craft</h1>
+    <p class="tagline">A free, offline PDF workstation for Windows. Edit, merge, convert, and OCR — your files stay on your machine.</p>
+    <div class="badges">
+      <span class="badge accent">v1.2.0</span>
+      <span class="badge">Open source</span>
+      <span class="badge">MIT License</span>
+      <span class="badge">No cloud</span>
+      <span class="badge">Offline-first</span>
+    </div>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/Satan2049/pdf-craft/releases/latest">Download for Windows</a>
+      <a class="btn btn-ghost" href="https://github.com/Satan2049/pdf-craft">View source</a>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Everything in one app</h2>
+      <p class="sub">Editor, batch tools, conversions, and OCR — without subscriptions or uploads.</p>
+      <div class="features">
+        <div class="card"><h3>Visual editor</h3><p>Thumbnails, annotations, page rotate/delete, fit-to-page, focus mode, keyboard shortcuts.</p></div>
+        <div class="card"><h3>PDF tools</h3><p>Split, merge, extract, delete, rotate, encrypt and decrypt — using the document already open.</p></div>
+        <div class="card"><h3>Convert</h3><p>PDF to images or Word, images to PDF, Word to PDF on Windows.</p></div>
+        <div class="card"><h3>OCR</h3><p>Make scanned PDFs searchable with Tesseract — visuals preserved, text layer added.</p></div>
+        <div class="card"><h3>CLI & plugins</h3><p>Automate with <code>python main.py cli</code> or extend via Python plugins.</p></div>
+        <div class="card"><h3>Polished UX</h3><p>Status bar, toasts, light/dark themes, recent files, and sensible defaults in v1.2.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="wrap">
+      <h2>Screenshots</h2>
+      <p class="sub">Light mode, dark mode, and settings.</p>
+      <div class="shots">
+        <img src="https://raw.githubusercontent.com/Satan2049/pdf-craft/main/assets/screenshots/light.png" alt="PDF Craft light mode">
+        <img src="https://raw.githubusercontent.com/Satan2049/pdf-craft/main/assets/screenshots/dark.png" alt="PDF Craft dark mode">
+      </div>
+      <div class="shots" style="margin-top:16px; grid-template-columns: 1fr;">
+        <img src="https://raw.githubusercontent.com/Satan2049/pdf-craft/main/assets/screenshots/setting.png" alt="PDF Craft settings">
+      </div>
+      <div class="demo">
+        <img src="https://raw.githubusercontent.com/Satan2049/pdf-craft/main/assets/screenshots/demo.gif" alt="PDF Craft demo animation">
+      </div>
+    </div>
+  </section>
+
+  <section id="trust">
+    <div class="wrap">
+      <h2>Verify before you run</h2>
+      <p class="sub">We publish SHA256 checksums so you can confirm your download is authentic.</p>
+      <div class="trust">
+        <p><strong>v1.2.0 PDFCraft.exe SHA256</strong></p>
+        <code>E6F490453EE1B92093F4F15C0C4CA682F8CFB63C96B39EA85469F4DE3B019E9F</code>
+        <p>Verify in PowerShell: <code>Get-FileHash .\PDFCraft.exe -Algorithm SHA256</code></p>
+        <p style="margin-top:16px">Unsigned PyInstaller builds may trigger heuristic antivirus flags. Compare hash first, review <a href="TRUST.md">TRUST.md</a>, or build from source. <a href="https://www.virustotal.com/gui/file/e6f490453ee1b92093f4f15c0c4ca682f8cfb63c96b39ea85469f4de3b019e9f?nocache=1">VirusTotal report</a> (2/70+ engines — common false positives on packed Python apps).</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Tech stack</h2>
+      <p class="sub">Built with proven open-source libraries.</p>
+      <div class="stack">
+        <span>Python 3.10+</span>
+        <span>CustomTkinter</span>
+        <span>PyMuPDF</span>
+        <span>pypdf</span>
+        <span>Pillow</span>
+        <span>Tesseract</span>
+        <span>PyInstaller</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p>PDF Craft · MIT License · <a href="https://github.com/Satan2049/pdf-craft">GitHub</a> · <a href="../README.md">README</a> · <a href="TRUST.md">Trust</a></p>
+    </div>
+  </footer>
+
+</body>
+</html>

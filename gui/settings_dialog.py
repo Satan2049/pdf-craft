@@ -5,6 +5,7 @@ from __future__ import annotations
 import customtkinter as ctk
 
 from core.settings import AppSettings, save_settings
+from gui.widgets.theme import apply_appearance, normalize_appearance
 
 
 class SettingsDialog(ctk.CTkToplevel):
@@ -22,8 +23,8 @@ class SettingsDialog(ctk.CTkToplevel):
         pad = {"padx": 16, "pady": 8}
 
         ctk.CTkLabel(self, text="Appearance", font=("Segoe UI", 14, "bold")).pack(anchor="w", **pad)
-        self.appearance = ctk.CTkOptionMenu(self, values=["system", "light", "dark"])
-        self.appearance.set(settings.appearance)
+        self.appearance = ctk.CTkOptionMenu(self, values=["System", "Light", "Dark"])
+        self.appearance.set(normalize_appearance(settings.appearance))
         self.appearance.pack(fill="x", padx=16)
 
         ctk.CTkLabel(self, text="Default zoom (%)", font=("Segoe UI", 14, "bold")).pack(anchor="w", **pad)
@@ -41,9 +42,11 @@ class SettingsDialog(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             self,
-            text="Drag the vertical bar between Tools and Editor to resize. Focus hides tools; F11 is fullscreen.",
+            text="Shortcuts: Ctrl+O open, Ctrl+S save, Ctrl+W close, ←/→ pages, Delete page. "
+            "View menu: Focus and F11 fullscreen.",
             text_color="gray",
             wraplength=380,
+            justify="left",
         ).pack(anchor="w", padx=16, pady=(0, 8))
 
         row = ctk.CTkFrame(self, fg_color="transparent")
@@ -62,10 +65,11 @@ class SettingsDialog(ctk.CTkToplevel):
             messagebox.showerror("Settings", "Invalid number in zoom or panel width.", parent=self)
             return
 
-        self._settings.appearance = self.appearance.get()
+        self._settings.appearance = normalize_appearance(self.appearance.get())
         self._settings.default_zoom = max(0.5, min(3.0, zoom))
         self._settings.tools_panel_width = max(220, min(800, tools_w))
         self._settings.fit_page_by_default = bool(self.fit_default.get())
+        apply_appearance(self._settings.appearance)
         save_settings(self._settings)
         self._on_save(self._settings)
         self.destroy()

@@ -1,6 +1,7 @@
 import os
 import re
 import sys
+import tkinter as tk
 from pathlib import Path
 
 import customtkinter as ctk
@@ -13,8 +14,10 @@ from gui.ocr_tab import OcrTab
 from gui.pdf_tab import PDFToolsTab
 from gui.plugins_tab import PluginsTab
 from gui.preview_panel import PreviewPanel
+from gui.widgets.status_bar import StatusBar
+from gui.widgets.theme import apply_appearance
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.2.0"
 
 
 class MainWindow(ctk.CTk):
@@ -22,7 +25,7 @@ class MainWindow(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.settings = load_settings()
-        ctk.set_appearance_mode(self.settings.appearance)
+        apply_appearance(self.settings.appearance)
         ctk.set_default_color_theme("blue")
 
         self.title(f"PDF Craft v{APP_VERSION}")
@@ -38,7 +41,8 @@ class MainWindow(ctk.CTk):
             self.settings,
             on_sash_moved=self._on_sash_moved,
         )
-        self._layout.pack(fill="both", expand=True, padx=6, pady=6)
+        self._layout.pack(fill="both", expand=True, padx=6, pady=(6, 0))
+        self._layout.apply_theme()
         self.after(100, lambda: self._layout.apply_tools_width(self.settings.tools_panel_width))
 
         tabview = ctk.CTkTabview(self._layout.tools_frame)
@@ -52,19 +56,76 @@ class MainWindow(ctk.CTk):
         self._preview = PreviewPanel(self._layout.editor_frame, self.settings, main_window=self)
         self._preview.pack(fill="both", expand=True, padx=4, pady=4)
 
-        PDFToolsTab(tab_tools, preview_panel=self._preview).pack(
-            fill="both", expand=True, padx=8, pady=8
+        self._pdf_tab = PDFToolsTab(
+            tab_tools, preview_panel=self._preview, settings=self.settings, main_window=self
         )
-        ConvertTab(tab_convert, preview_panel=self._preview).pack(
-            fill="both", expand=True, padx=8, pady=8
+        self._pdf_tab.pack(fill="both", expand=True, padx=4, pady=4)
+
+        self._convert_tab = ConvertTab(
+            tab_convert, preview_panel=self._preview, settings=self.settings, main_window=self
         )
-        OcrTab(tab_ocr, preview_panel=self._preview).pack(fill="both", expand=True, padx=8, pady=8)
+        self._convert_tab.pack(fill="both", expand=True, padx=4, pady=4)
+
+        self._ocr_tab = OcrTab(
+            tab_ocr, preview_panel=self._preview, settings=self.settings, main_window=self
+        )
+        self._ocr_tab.pack(fill="both", expand=True, padx=4, pady=4)
+
         PluginsTab(tab_plugins).pack(fill="both", expand=True, padx=8, pady=8)
+
+        self.status_bar = StatusBar(self)
+        self.status_bar.pack(fill="x", side="bottom")
 
         self._dnd_enabled = setup_drag_drop(self, self._on_drop)
 
+        self._bind_shortcuts()
+
+    def _bind_shortcuts(self) -> None:
         self.bind("<F11>", self._on_f11)
         self.bind("<Escape>", self._on_escape)
+        self.bind_all("<Control-o>", self._shortcut_open)
+        self.bind_all("<Control-O>", self._shortcut_open)
+        self.bind_all("<Control-s>", self._shortcut_save)
+        self.bind_all("<Control-S>", self._shortcut_save)
+        self.bind_all("<Control-w>", self._shortcut_close)
+        self.bind_all("<Control-W>", self._shortcut_close)
+        self.bind_all("<Left>", self._shortcut_prev)
+        self.bind_all("<Right>", self._shortcut_next)
+        self.bind_all("<Delete>", self._shortcut_delete)
+
+    def _editing_text(self) -> bool:
+        focus = self.focus_get()
+        return isinstance(focus, (ctk.CTkEntry, ctk.CTkTextbox, tk.Entry, tk.Text))
+
+    def _shortcut_open(self, _event=None):
+        self._preview.open_pdf()
+        return "break"
+
+    def _shortcut_save(self, _event=None):
+        self._preview._save()
+        return "break"
+
+    def _shortcut_close(self, _event=None):
+        self._preview.close_pdf()
+        return "break"
+
+    def _shortcut_prev(self, _event=None):
+        if self._editing_text():
+            return
+        self._preview.prev_page()
+        return "break"
+
+    def _shortcut_next(self, _event=None):
+        if self._editing_text():
+            return
+        self._preview.next_page()
+        return "break"
+
+    def _shortcut_delete(self, _event=None):
+        if self._editing_text():
+            return
+        self._preview._delete_page()
+        return "break"
 
     def _set_window_icon(self) -> None:
         if getattr(sys, "frozen", False):
@@ -93,9 +154,16 @@ class MainWindow(ctk.CTk):
 
     def on_settings_changed(self, settings: AppSettings) -> None:
         self.settings = settings
+        apply_appearance(settings.appearance)
         save_settings(settings)
+        self._layout.apply_theme()
         self._layout.apply_tools_width(settings.tools_panel_width)
         self._preview.apply_settings(settings)
+
+    def on_document_changed(self) -> None:
+        self._pdf_tab.refresh_working_file()
+        self._convert_tab.refresh_working_file()
+        self._ocr_tab.refresh_working_file()
 
     def _on_f11(self, _event=None):
         self.toggle_window_fullscreen()

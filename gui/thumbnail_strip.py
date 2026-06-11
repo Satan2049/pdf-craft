@@ -6,6 +6,7 @@ import customtkinter as ctk
 from typing import Callable, Optional
 
 from core.document import PdfDocument
+from gui.widgets.theme import PANEL_TK_BG, TEXT_MUTED, TEXT_SECTION, scrollable_frame, themed_label
 
 
 class ThumbnailStrip(ctk.CTkFrame):
@@ -15,7 +16,7 @@ class ThumbnailStrip(ctk.CTkFrame):
         on_select: Callable[[int], None],
         on_reorder: Optional[Callable[[], None]] = None,
     ):
-        super().__init__(parent, width=96)
+        super().__init__(parent, width=96, fg_color=PANEL_TK_BG)
         self._on_select = on_select
         self._on_reorder = on_reorder
         self._doc: PdfDocument | None = None
@@ -24,21 +25,26 @@ class ThumbnailStrip(ctk.CTkFrame):
         self._thumb_refs: list = []
         self._buttons: list[ctk.CTkButton] = []
 
-        ctk.CTkLabel(self, text="Pages", font=("Segoe UI", 12, "bold")).pack(pady=(4, 2))
+        themed_label(
+            self,
+            text="Pages",
+            font=("Segoe UI", 12, "bold"),
+            text_color=TEXT_SECTION,
+        ).pack(pady=(4, 2))
 
-        self.scroll = ctk.CTkScrollableFrame(self, width=88)
+        self.scroll = scrollable_frame(self, width=88)
         self.scroll.pack(fill="both", expand=True, padx=2, pady=2)
 
-        nav = ctk.CTkFrame(self, fg_color="transparent")
+        nav = ctk.CTkFrame(self, fg_color=PANEL_TK_BG)
         nav.pack(fill="x", pady=4)
         ctk.CTkButton(nav, text="↑", width=36, command=self._move_up).pack(side="left", padx=2)
         ctk.CTkButton(nav, text="↓", width=36, command=self._move_down).pack(side="right", padx=2)
 
-        ctk.CTkLabel(
+        themed_label(
             self,
             text="Drag thumb to reorder",
             font=("Segoe UI", 9),
-            text_color="gray",
+            text_color=TEXT_MUTED,
             wraplength=90,
         ).pack(pady=(0, 4))
 

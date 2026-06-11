@@ -2,6 +2,33 @@
 
 All notable changes to PDF Craft are documented here.
 
+## [1.2.0] - 2026-06-11
+
+### Added
+
+- **Close PDF** — header button and `Ctrl+W`, with save prompt for unsaved changes
+- **Status bar** — progress indicator, persistent messages, and fading toasts for quick actions
+- **Working file banner** — PDF Tools, Convert, and OCR tabs default to the open document
+- **Recent files** — empty-state list when no PDF is loaded
+- **Keyboard shortcuts** — `Ctrl+O` / `Ctrl+S` / `Ctrl+W`, `←` / `→` pages, `Delete` page, `Ctrl+scroll` zoom
+- **Inline tool inputs** — page numbers and passwords in the tools panel (fewer dialog chains)
+- **View menu** — Focus mode and fullscreen moved out of the main editor toolbar
+- Theme helpers (`gui/widgets/theme.py`) for consistent light/dark styling
+
+### Changed
+
+- **UX overhaul** — grouped tools panel, combined page/zoom bar, clearer empty state, batch vs editor guidance
+- **Smarter defaults** — fit page on open, narrower tools panel, remembered output folder
+- **Visual polish** — active tool highlighting, softer splitter sash, section spacing, toast fade-out
+- **App icon** — window/taskbar icon from `assets/logo.png` via `scripts/make_icon.py`
+- Appearance settings use `System` / `Light` / `Dark` (normalized on load and save)
+
+### Fixed
+
+- Light mode text unreadable (black labels on dark panels) and editor header contrast
+- Stuck resize cursor after dragging the tools/editor splitter
+- Invalid `icon.ico` when PNG was renamed without conversion
+
 ## [1.0.0] - 2026-05-19
 
 ### Added

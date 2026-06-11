@@ -9,6 +9,8 @@ def run_async(
     on_success: Optional[Callable[[], None]] = None,
     on_error: Optional[Callable[[Exception], None]] = None,
     busy_widgets: Optional[list] = None,
+    status_bar=None,
+    progress_label: str = "Working…",
 ):
     """Run blocking work on a background thread; callbacks on the UI thread."""
 
@@ -33,5 +35,7 @@ def run_async(
         finally:
             parent.after(0, lambda: _set_busy(False))
 
+    if status_bar:
+        status_bar.start_progress(progress_label)
     _set_busy(True)
     threading.Thread(target=_worker, daemon=True).start()

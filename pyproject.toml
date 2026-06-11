@@ -1,6 +1,6 @@
 [project]
 name = "pdf-craft"
-version = "1.0.0"
+version = "1.2.0"
 description = "Offline desktop PDF editor"
 readme = "README.md"
 requires-python = ">=3.10"
